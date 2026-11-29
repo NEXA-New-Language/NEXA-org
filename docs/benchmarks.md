@@ -1,3 +1,5 @@
+English | [日本語](benchmarks_ja.md) | [中文](benchmarks_zh.md)
+
 # Benchmarks
 
 NEXA is judged by measured numbers, not by claims. These are the language battle results after register allocation (2026-11-29), best of 3 runs, outputs verified. The runner is `/tmp/battle/run_battle.py`.

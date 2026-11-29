@@ -1,3 +1,5 @@
+English | [日本語](spec_ja.md) | [中文](spec_zh.md)
+
 # NEXA Language Specification — v1.1
 
 This is the complete specification of the NEXA language as of version 1.1.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.

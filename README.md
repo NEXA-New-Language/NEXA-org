@@ -1,3 +1,5 @@
+English | [日本語](README_ja.md) | [中文](README_zh.md)
+
 # NEXA
 
 NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM in the execution path: the compiler, written in Rust, emits native assembly and links a real binary.

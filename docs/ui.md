@@ -1,3 +1,5 @@
+English | [日本語](ui_ja.md) | [中文](ui_zh.md)
+
 # NEXA UI 1.0
 
 NEXA UI is a declarative UI language built into NEXA. A UI program is a whole program: `app("Name") { ... }` is the only top-level item. It compiles to a native binary through the same pipeline as any other NEXA program — the backend is a native UI runtime (`src/ui/runtime.c`), not HTML, CSS, JS, or a browser.

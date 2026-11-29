@@ -1,3 +1,5 @@
+English | [日本語](targets_ja.md) | [中文](targets_zh.md)
+
 # Targets
 
 NEXA compiles to native binaries for four targets. One language, four binaries, the same program behaving identically on each.

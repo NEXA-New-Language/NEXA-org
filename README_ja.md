@@ -1,0 +1,72 @@
+[English](README.md) | 日本語 | [中文](README_zh.md)
+
+# NEXA
+
+NEXAは、ネイティブ実行ファイルへ直接コンパイルする、小さく静的にチェックされる言語です。実行経路にインタプリタもバイトコードVMもありません。Rustで書かれたコンパイラがネイティブアセンブリを出力し、実際のバイナリをリンクします。
+
+NEXAは3つの考えを軸にしています。
+
+- **シンプル。** 小さな文法、型注釈なし、セミコロンなし。プログラムが読めれば、何をするか予測できる。
+- **実行が速い。** ネイティブコード、チェック付き算術、レジスタ割り当て、そしてタイトな編集・実行・修正ループ。
+- **ビルドが速い。** コンパイラ自体は約1.2 MBで、hello-worldプログラムを約30 msでビルドする。
+
+## クイックスタート
+
+**プリビルドバイナリをインストールする（Linux x86-64、macOS Intel、Windows x86-64、ARM Linux）:**
+
+プラットフォーム用のアーカイブを[GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.1.0)からダウンロードするか、Linux x86-64では次のコマンドを実行してください。
+
+```sh
+./install.sh
+```
+
+**ソースからビルドする:**
+
+```sh
+cargo install --git https://github.com/NEXA-New-Language/nexa --locked nexa
+```
+
+**Hello, NEXA:**
+
+```sh
+nexa new hello
+cd hello
+nexa run
+```
+
+```nexa
+let name = "NEXA"
+print("Hello " + name)
+```
+
+## v1.1の内容
+
+バージョン1.1は、完成した言語だと実感できる初めてのリリースです。
+
+- **戻り値** — アクションが値を返せる（`return a + b`）。再帰も含む（`fib(10) = 55`）。
+- **配列** — `[1, 2, 3]`、インデックス、`len()`、境界チェック付き。
+- **構造体** — `struct Point { x: Int, y: Int }`、ネストしたフィールド、参照カウント。
+- **import** — ファイル用の `import "utils.nexa"` と、パッケージ用の `import mylib`。
+- **オーバーロード** — 複数のアクションが同じ名前を共有でき、パラメータの型で区別される。
+- **メモリ解放** — 文字列と構造体は参照カウントされる。ループ内で文字列を書き換えるプログラムでも、メモリ使用量は有界に収まる。
+- **レジスタ割り当て** — 最初の4つの整数変数と浮動小数点変数がレジスタに置かれる。floatループは65 msから12 msになり、同じループでC++やRustと並んだ。
+- **4つのネイティブターゲット** — x86-64 Linux、ARM Linux（Raspberry Pi、ARMサーバー）、Windows x86-64、Intel Mac。1つの言語、4つのバイナリ。
+- **NEXA UI 1.0** — 宣言的UI（`app("Counter") { ... }`）。実際のネイティブウィンドウ（GTK 3）にコンパイルされるか、ヘッドレスで動作する。
+
+詳しい話は[v1.0からv1.1へ](docs/v1.0-to-v1.1_ja.md)をご覧ください。
+
+## ドキュメント
+
+- [言語仕様（v1.1）](docs/spec_ja.md) — 言語の全体像を余すところなく解説。
+- [v1.0からv1.1へ](docs/v1.0-to-v1.1_ja.md) — NEXAがどのように進化したか、機能ごとに。
+- [ターゲット](docs/targets_ja.md) — 4つのネイティブターゲットとその使い方。
+- [ベンチマーク](docs/benchmarks_ja.md) — Python、Node、C++、Rustとの計測結果。
+- [NEXA UI 1.0](docs/ui_ja.md) — 宣言的UI言語。
+
+## コンパイラ
+
+コンパイラは[NEXA-New-Language/nexa](https://github.com/NEXA-New-Language/nexa)にあります。Rustで書かれており、依存関係は `serde` と `toml` のみで、MITライセンスで公開されています。
+
+## ライセンス
+
+このサイトとドキュメントは、コンパイラと同じくMITライセンスです。[LICENSE](LICENSE)をご覧ください。
