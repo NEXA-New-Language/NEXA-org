@@ -1,0 +1,15 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Static site generator output (if one is used later)
+node_modules/
+dist/
+_site/
+public/
