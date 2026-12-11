@@ -12,9 +12,9 @@ NEXAは3つの考えを軸にしています。
 
 ## クイックスタート
 
-**プリビルドバイナリをインストールする（Linux x86-64、macOS Intel、Windows x86-64、ARM Linux）:**
+**プリビルドバイナリをインストールする（Linux x86-64、macOS Intel、macOS Apple Silicon、Windows x86-64、ARM Linux）:**
 
-プラットフォーム用のアーカイブを[GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.1.0)からダウンロードするか、Linux x86-64では次のコマンドを実行してください。
+プラットフォーム用のアーカイブを[GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.5.0)からダウンロードするか、Linux x86-64では次のコマンドを実行してください。
 
 ```sh
 ./install.sh
@@ -55,11 +55,19 @@ print("Hello " + name)
 
 詳しい話は[v1.0からv1.1へ](docs/v1.0-to-v1.1_ja.md)をご覧ください。
 
+## v1.2～v1.5の新機能
+
+v1.1以降、コンパイラは5つ目のターゲットと、より広いUI対応を手に入れました。
+
+- **v1.2** — オーバーロード解決を修正（呼び出し箇所の型で決まる）。整数値のFloatは `4.0` と表示される。構造体を出力したり `==` で比較したりできるようになった。配列は参照カウントされて解放されるようになり、新しい `append(arr, value)` 組み込みが追加された。シンプルなアクションはインライン化される。
+- **v1.3** — ネイティブApple Siliconバックエンド（`aarch64-apple-darwin`）と、クロスコンパイル用の `--target` フラグ：`nexa build --target aarch64-apple-darwin`。
+- **v1.5** — UIプログラムが、Linuxに加えてWindows x86-64とApple Silicon Macでもコンパイルできるようになった。例外はIntel Macで、UIプログラムはパニックする。
+
 ## ドキュメント
 
-- [言語仕様（v1.1）](docs/spec_ja.md) — 言語の全体像を余すところなく解説。
+- [言語仕様（v1.5）](docs/spec_ja.md) — 言語の全体像を余すところなく解説。
 - [v1.0からv1.1へ](docs/v1.0-to-v1.1_ja.md) — NEXAがどのように進化したか、機能ごとに。
-- [ターゲット](docs/targets_ja.md) — 4つのネイティブターゲットとその使い方。
+- [ターゲット](docs/targets_ja.md) — 5つのネイティブターゲットとその使い方。
 - [ベンチマーク](docs/benchmarks_ja.md) — Python、Node、C++、Rustとの計測結果。
 - [NEXA UI 1.0](docs/ui_ja.md) — 宣言的UI言語。
 

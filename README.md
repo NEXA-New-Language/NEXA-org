@@ -12,9 +12,9 @@ NEXA is built around three ideas:
 
 ## Quick start
 
-**Install the prebuilt binary (Linux x86-64, macOS Intel, Windows x86-64, ARM Linux):**
+**Install the prebuilt binary (Linux x86-64, macOS Intel, macOS Apple Silicon, Windows x86-64, ARM Linux):**
 
-Download the archive for your platform from [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.1.0), or on Linux x86-64:
+Download the archive for your platform from [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.5.0), or on Linux x86-64:
 
 ```sh
 ./install.sh
@@ -55,11 +55,19 @@ Version 1.1 is the first release that feels like a complete language:
 
 Read the full story in [v1.0 to v1.1](docs/v1.0-to-v1.1.md).
 
+## What is new in v1.2 – v1.5
+
+Since v1.1, the compiler has grown a fifth target and a wider UI:
+
+- **v1.2** — Overload resolution fixed (call-site types decide); whole-valued floats print as `4.0`; structs can be printed and compared with `==`; arrays are reference counted and freed, with a new `append(arr, value)` builtin; simple actions are inlined.
+- **v1.3** — Native Apple Silicon backend (`aarch64-apple-darwin`) and a wired `--target` flag for cross-compiling: `nexa build --target aarch64-apple-darwin`.
+- **v1.5** — UI programs now compile for Windows x86-64 and Apple Silicon Mac as well as Linux. Intel Mac is the exception: UI programs panic there.
+
 ## Documentation
 
-- [Language specification (v1.1)](docs/spec.md) — the whole language, exhaustively.
+- [Language specification (v1.5)](docs/spec.md) — the whole language, exhaustively.
 - [v1.0 to v1.1](docs/v1.0-to-v1.1.md) — how NEXA evolved, feature by feature.
-- [Targets](docs/targets.md) — the four native targets and how to use them.
+- [Targets](docs/targets.md) — the five native targets and how to use them.
 - [Benchmarks](docs/benchmarks.md) — measured numbers against Python, Node, C++, and Rust.
 - [NEXA UI 1.0](docs/ui.md) — the declarative UI language.
 

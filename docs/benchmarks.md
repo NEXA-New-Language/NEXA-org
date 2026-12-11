@@ -20,12 +20,12 @@ Read it plainly:
 - **Float loop: tied with C++ and Rust.** Register allocation took it from 65.4 ms to 12.0 ms — a 5.5x improvement. C++ is 11.7 ms, Rust 11.9 ms.
 - **String build: tied with Rust, faster than C++.** NEXA 1.1 ms, Rust 1.1 ms, C++ 1.8 ms, Python 31.3 ms, Node 76.2 ms. The capacity-based strings and in-place append pay off here.
 - **Build time: fastest of the three.** Compiling fib takes NEXA 31.5 ms, C++ 106.4 ms, Rust 91.0 ms. The compiler is small and the edit-run-fix loop is fast.
-- **fib is call-bound.** NEXA 15.0 ms against C++ 2.8 ms and Rust 5.1 ms. There is no action inlining yet, so every recursive call pays the full call cost. Inlining is the known next step for this gap.
+- **fib is call-bound.** NEXA 15.0 ms against C++ 2.8 ms and Rust 5.1 ms. Conservative action inlining landed in v1.2, but it only applies to single-return actions without calls, so recursive fib still pays the full call cost on every call.
 - **The struct loop numbers for C++ and Rust are not like-for-like.** Their compilers likely optimized the loop away (0.9 ms and 1.1 ms). NEXA's 20.1 ms is the honest number for a loop that actually runs.
 
 ## What the numbers mean
 
-NEXA beats Python and Node by an order of magnitude or more on every benchmark, ties C++ and Rust on float and string work, and loses on raw call-bound recursion. That is the profile of a small native compiler: no interpreter overhead, real registers, and a fast build — with inlining as the clear next performance step.
+NEXA beats Python and Node by an order of magnitude or more on every benchmark, ties C++ and Rust on float and string work, and loses on raw call-bound recursion. That is the profile of a small native compiler: no interpreter overhead, real registers, and a fast build — with call overhead on recursion as the remaining gap.
 
 ## Memory
 

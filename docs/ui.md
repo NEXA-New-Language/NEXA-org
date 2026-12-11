@@ -67,6 +67,7 @@ The compiler repository ships three examples: `ui_counter.nexa`, `ui_form.nexa`,
 
 ## Limitations
 
-- UI is supported on x86-64 Linux only. UI programs are not supported on AArch64, Windows, or macOS yet.
+- UI is supported on x86-64 Linux, ARM Linux, Windows x86-64, and Apple Silicon Mac. UI programs are not supported on Intel Mac.
+- UI programs on Windows and Apple Silicon Mac have only been exercised headless so far; a real window has not been observed yet.
 - The UI runtime is C (`src/ui/runtime.c`), embedded in the compiler and written out verbatim at link time.
 - Qt was considered and declined; the UI stays with GTK 3 and the headless backend.

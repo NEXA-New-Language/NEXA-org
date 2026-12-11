@@ -67,6 +67,7 @@ app("Counter") {
 
 ## 限制
 
-- UI 仅支持 x86-64 Linux。AArch64、Windows 或 macOS 上尚不支持 UI 程序。
+- UI 支持 x86-64 Linux、ARM Linux、Windows x86-64 和 Apple Silicon Mac。Intel Mac 上不支持 UI 程序。
+- Windows 和 Apple Silicon Mac 上的 UI 程序目前仅在无头模式下验证过，尚未观察到真实窗口。
 - UI 运行时是 C 代码（`src/ui/runtime.c`），嵌入在编译器中，在链接时原样写出。
 - Qt 曾被考虑过但被否决；UI 仍使用 GTK 3 和无头后端。

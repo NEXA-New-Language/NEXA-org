@@ -1,8 +1,8 @@
 English | [日本語](spec_ja.md) | [中文](spec_zh.md)
 
-# NEXA Language Specification — v1.1
+# NEXA Language Specification — v1.5
 
-This is the complete specification of the NEXA language as of version 1.1.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.
+This is the complete specification of the NEXA language as of version 1.5.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.
 
 ## 1. Design
 
@@ -16,7 +16,7 @@ This is the complete specification of the NEXA language as of version 1.1.0. NEX
 - **Statements** are separated by newlines. Semicolons are forbidden.
 - **Line comments** start with `//` and run to the end of the line.
 - **Identifiers** are names for variables, actions, struct types, and fields.
-- **Keywords and reserved names:** `let`, `var`, `const`, `action`, `struct`, `app`, `state`, `if`, `else`, `while`, `repeat`, `return`, `import`, `and`, `or`, `not`, `true`, `false`. The builtin names `print`, `assert`, and `len` are reserved and cannot be used as variable or action names.
+- **Keywords and reserved names:** `let`, `var`, `const`, `action`, `struct`, `app`, `state`, `if`, `else`, `while`, `repeat`, `return`, `import`, `and`, `or`, `not`, `true`, `false`. The builtin names `print`, `assert`, `len`, and `append` are reserved and cannot be used as variable or action names.
 
 ## 3. Types
 
@@ -59,7 +59,7 @@ Integer, floating-point, string, and boolean literals. String literals use doubl
 
 ### 5.3 Comparison
 
-`==`, `!=`, `<`, `<=`, `>`, `>=`. Operands must have matching types. Whole arrays and whole structs cannot be compared; compare their elements or fields instead.
+`==`, `!=`, `<`, `<=`, `>`, `>=`. Operands must have matching types. Whole arrays cannot be compared; compare their elements instead. Whole structs can be compared with `==` (field by field; different struct types are never equal).
 
 ### 5.4 Boolean logic
 
@@ -219,7 +219,7 @@ print(player.pos.x)  // 30
 - Forward references are allowed: a struct may refer to a struct declared later.
 - A struct value is a pointer to a heap block. `let q = p` aliases the same block: assigning a field through one name is visible through the other.
 - Structs can be action parameters (their type is inferred from the call site) and UI state.
-- A whole struct cannot be printed or compared with `==`; print or compare its fields instead.
+- A whole struct can be printed (`Point{x: 1, y: 2.0}`) and compared with `==` (field by field; different struct types are never equal).
 - Struct blocks are reference counted, including their string and struct fields, so a struct created in a loop is freed when it is replaced.
 
 ## 9. Arrays
@@ -247,7 +247,7 @@ print(sum(scores))  // 149
 - An array is a heap value with a length header. `let b = a` aliases the same elements: writing through one name is visible through the other.
 - An array parameter's element type is inferred from the call site.
 - Arrays cannot be printed or compared with `==`; print or compare their elements instead.
-- Arrays are not yet reference counted: they are not freed when replaced (a known v1.1 limitation; append/grow is also not yet implemented).
+- Arrays are reference counted: an array is freed when it is replaced. `append(arr, value)` appends in place (see section 11).
 
 ## 10. Modules (import)
 
@@ -270,18 +270,19 @@ import mylib                 // a package from nexa.toml [dependencies]
 
 | Builtin | Description |
 |---------|-------------|
-| `print(value)` | Prints an `Int`, `Float`, `String`, or `Bool`. Arrays and structs cannot be printed whole. |
+| `print(value)` | Prints an `Int`, `Float`, `String`, `Bool`, or struct. Whole-valued floats print with a decimal point (`4.0`). Arrays cannot be printed whole. |
 | `assert(condition)` | The argument must be a `Bool`. A failed assertion prints `assertion failed` to stderr and exits with status 1. |
 | `len(x)` | Returns the length of an array or a string. |
+| `append(arr, value)` | Appends `value` to the array variable `arr`. Statement only; mutates the array in place. |
 
-`print`, `assert`, and `len` are reserved names.
+`print`, `assert`, `len`, and `append` are reserved names.
 
 ## 12. Memory model
 
 - **Strings** are reference counted. Every string carries a 24-byte header (length, capacity, reference count) before its data. A count of 0 means the string is immortal (a literal). A fresh string starts at 1.
 - Copying a string variable, or passing one as an action argument, retains it. Reassigning a variable, returning from an action, or finishing a temporary (a concatenation printed or compared and then discarded) releases it. The buffer is freed when the count reaches 0.
 - **Structs** are reference counted the same way, including their string and struct fields.
-- **Arrays** are heap values but are not yet reference counted (see section 9).
+- **Arrays** are reference counted like strings and structs (see section 9).
 - String concatenation over-allocates, and `s = s + e` appends in place when the string is uniquely owned, so building a long string in a loop does not reallocate every time.
 - A long-running program that rewrites a string in a loop keeps a bounded amount of memory instead of leaking one buffer per rewrite. A loop creating 1,000,000 fresh strings keeps peak memory around 1 MB.
 
@@ -353,6 +354,7 @@ nexa check             # type-check the project
 nexa lint              # advisory warnings (unused variables, unused actions, shadowing)
 nexa build             # build the binary
 nexa build --release   # optimized build
+nexa build --target aarch64-apple-darwin  # cross-compile for Apple Silicon Mac
 nexa run               # build and run
 nexa run file.nexa     # compile and run a single file
 nexa test              # run the project's tests
@@ -364,16 +366,14 @@ nexa --version         # print the compiler version
 ```
 
 - Project metadata lives in `nexa.toml`; resolved package state lives in `nexa.lock`. Build output is written under the configured `build` directory.
-- Local path dependencies are resolved transitively, cycle-checked, version-checked when a version is supplied, and verified against `nexa.lock` during builds. Remote registry dependencies are not available in v1.1 and produce an explicit error.
+- Local path dependencies are resolved transitively, cycle-checked, version-checked when a version is supplied, and verified against `nexa.lock` during builds. Remote registry dependencies are not available yet and produce an explicit error.
 - `nexa lint` reports advisory warnings without failing the build: unused variables (`let` / `var` / `const`), action parameters, and UI `state` that is never read (an assignment is a write, not a read); unused actions that are never called; shadowing. Warnings render with the file, line, column, and source line, headed `Warning:`, and never stop compilation.
 
-## 17. What v1.1 does not yet do
+## 17. What v1.5 does not yet do
 
 Honest limitations, recorded so nobody is surprised:
 
-- **CLI `--target` is not wired.** The four targets exist in the library API (`Target`, `*_for_target`), but `nexa build` and `nexa run` always build for x86-64 Linux. (This is the next step after v1.1.)
-- **UI is not supported on AArch64, Windows, or macOS.** UI programs panic on those targets.
-- **Arrays are not reference counted.** They leak when replaced. Append/grow is not implemented.
+- **UI is not supported on Intel Mac.** UI programs panic on that target.
 - **Struct fields cannot be arrays.**
 - **Block-scope-exit release is not done.** Strings and structs are released at function exit and on reassignment, not when a block ends.
 - **Constant-divisor strength reduction is not ported to AArch64.** ARM always calls the `__nexa_div` / `__nexa_mod` helpers.

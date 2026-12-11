@@ -67,6 +67,7 @@ UIプログラムはappと並んでアクション宣言を含むことができ
 
 ## 制限
 
-- UIはx86-64 Linuxのみでサポートされています。AArch64、Windows、macOSでは、UIプログラムはまだサポートされていません。
+- UIはx86-64 Linux、ARM Linux、Windows x86-64、Apple Silicon Macでサポートされています。Intel MacではUIプログラムはサポートされていません。
+- WindowsとApple Silicon MacのUIプログラムは、今のところヘッドレスでの動作しか確認されていません。実際のウィンドウはまだ観測されていません。
 - UIランタイムはC（`src/ui/runtime.c`）で、コンパイラに組み込まれ、リンク時にそのまま書き出されます。
 - Qtは検討されましたが却下されました。UIはGTK 3とヘッドレスバックエンドのままです。

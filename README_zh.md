@@ -12,9 +12,9 @@ NEXA 围绕三个理念构建：
 
 ## 快速上手
 
-**安装预编译二进制文件（Linux x86-64、Intel macOS、Windows x86-64、ARM Linux）：**
+**安装预编译二进制文件（Linux x86-64、Intel macOS、Apple Silicon macOS、Windows x86-64、ARM Linux）：**
 
-从 [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.1.0) 下载对应平台的压缩包，或在 Linux x86-64 上执行：
+从 [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.5.0) 下载对应平台的压缩包，或在 Linux x86-64 上执行：
 
 ```sh
 ./install.sh
@@ -55,11 +55,19 @@ print("Hello " + name)
 
 完整故事见[v1.0 到 v1.1](docs/v1.0-to-v1.1_zh.md)。
 
+## v1.2–v1.5 的新内容
+
+自 v1.1 以来，编译器增加了第五个目标平台和更广的 UI 支持：
+
+- **v1.2**——修复了重载解析（由调用点的类型决定）；整数值浮点数打印为 `4.0`；结构体可以打印，也可以用 `==` 比较；数组采用引用计数并会被释放，新增了 `append(arr, value)` 内置函数；简单动作会被内联。
+- **v1.3**——原生 Apple Silicon 后端（`aarch64-apple-darwin`）和用于交叉编译的 `--target` 标志：`nexa build --target aarch64-apple-darwin`。
+- **v1.5**——UI 程序除了 Linux 之外，也可以在 Windows x86-64 和 Apple Silicon Mac 上编译。例外是 Intel Mac：UI 程序会在那里 panic。
+
 ## 文档
 
-- [语言规范（v1.1）](docs/spec_zh.md)——整门语言，详尽无遗。
+- [语言规范（v1.5）](docs/spec_zh.md)——整门语言，详尽无遗。
 - [v1.0 到 v1.1](docs/v1.0-to-v1.1_zh.md)——NEXA 如何一步步演进，逐个功能讲述。
-- [目标平台](docs/targets_zh.md)——四个原生目标平台及使用方法。
+- [目标平台](docs/targets_zh.md)——五个原生目标平台及使用方法。
 - [基准测试](docs/benchmarks_zh.md)——与 Python、Node、C++ 和 Rust 对比的实测数据。
 - [NEXA UI 1.0](docs/ui_zh.md)——声明式 UI 语言。
 
