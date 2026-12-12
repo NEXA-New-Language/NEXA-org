@@ -64,6 +64,20 @@ Since v1.1, the compiler has grown a fifth target and a wider UI:
 - **v1.5** — UI programs now compile for Windows x86-64 and Apple Silicon Mac as well as Linux. Intel Mac is the exception: UI programs panic there.
 - **v1.6** — NEXA UI 1.6: list rendering (`ForEach`, `remove_at`), file persistence (`save_text` / `load_text` / `split`), conditional rendering (`if` in the UI tree), `Tabs` navigation, `Scroll`, and styling props (`color` / `font_size` / `bold`). Also: `nexa check` now reports every error it finds, and single-file runs resolve imported overloads like project builds do.
 
+## Packages
+
+Dependencies can come from a curated package index, a git repository, or a local path:
+
+```sh
+nexa search            # list/search the index
+nexa add math          # from the index
+nexa add math@0.1.0    # an exact index version (--version 0.1.0 also works)
+nexa add --git https://github.com/user/helper --tag v0.1.0
+nexa add helper --path ../helper
+```
+
+Then `import math` in your program. The index is the [nexa-index](https://github.com/NEXA-New-Language/nexa-index) repository (one `packages/<name>.toml` file per package; publishing is a pull request to it), seeded with `math` and `strings`. There is no hosted registry yet — no accounts, no publish API — and index versions are exact only, with no version ranges. Fetching shells out to the system `git`, so `git` must be installed; `nexa.lock` pins each dependency's full commit SHA, cached packages rebuild offline, and only `nexa update` moves branch dependencies. Plainly on security: nothing runs at build time, but dependency code runs at runtime with full permissions (`save_text` / `load_text` are unsandboxed), so only add packages you trust. See [section 16 of the specification](docs/spec.md#16-the-project-system-and-cli) for the details.
+
 ## Documentation
 
 - [Language specification (v1.6)](docs/spec.md) — the whole language, exhaustively.

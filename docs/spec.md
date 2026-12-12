@@ -260,7 +260,7 @@ import mylib                 // a package from nexa.toml [dependencies]
 ```
 
 - `import "utils.nexa"` loads a file relative to the importing file. The path must end in `.nexa`.
-- `import mylib` loads a package declared in `nexa.toml` `[dependencies]` (added with `nexa add mylib --path ../mylib`); it resolves to that package's entry file.
+- `import mylib` loads a package declared in `nexa.toml` `[dependencies]` — added from the package index (`nexa add mylib`), from a git repository (`nexa add --git <url>`), or from a local path (`nexa add mylib --path ../mylib`); see section 16. It resolves to that package's entry file.
 - The imported file's statements run at the import point, in program order, before the importing file's later statements. Its actions and declarations become part of the one program namespace.
 - A file is loaded once, even when several files import it (diamond imports work). Circular imports are an error, and the error shows the import chain.
 - Errors name the file they live in, including imported files.
@@ -362,15 +362,35 @@ nexa build --target aarch64-apple-darwin  # cross-compile for Apple Silicon Mac
 nexa run               # build and run
 nexa run file.nexa     # compile and run a single file
 nexa test              # run the project's tests
+nexa search            # list packages in the index
+nexa search math       # search the index by name/description
+nexa add math          # add a package from the index
+nexa add math@0.1.0    # add an exact index version (--version 0.1.0 also works)
+nexa add --git https://github.com/user/helper --tag v0.1.0  # add a git dependency
 nexa add helper --path ../helper   # add a local path dependency
 nexa remove helper     # remove a dependency
-nexa update            # update dependencies
+nexa update            # fetch and move branch dependencies
 nexa clean             # remove build output
 nexa --version         # print the compiler version
 ```
 
 - Project metadata lives in `nexa.toml`; resolved package state lives in `nexa.lock`. Build output is written under the configured `build` directory.
-- Local path dependencies are resolved transitively, cycle-checked, version-checked when a version is supplied, and verified against `nexa.lock` during builds. Remote registry dependencies are not available yet and produce an explicit error.
+- Dependencies come in three forms in `nexa.toml`:
+
+  ```toml
+  [dependencies]
+  math = "0.1.0"
+  helper = { git = "https://github.com/user/helper", tag = "v0.1.0" }
+  local = { path = "../local" }
+  ```
+
+  A plain version string (`math = "0.1.0"`) is an exact version from the package index. There are no version ranges yet: the version is an exact-match check only. A git dependency takes `git = "<url>"` plus optionally `tag`, `branch`, or `rev`; if several are given, `rev` wins. The local `path` form is unchanged.
+- **The package index** is a curated git repository, [NEXA-New-Language/nexa-index](https://github.com/NEXA-New-Language/nexa-index), with one file per package (`packages/<name>.toml`). `nexa add math`, `nexa add math@0.1.0`, and `nexa add math --version 0.1.0` resolve through it; `nexa search [query]` lists or searches it by name and description, case-insensitively. Publishing a package means opening a pull request to the index repository. The seed packages `math` and `strings` are in the index. There is no hosted registry yet: no accounts and no publish API.
+- **Git dependencies** are added with `nexa add --git <url>`, optionally with `--tag v0.1.0`, `--branch main`, or `--rev <sha>`. The package name is read from the dependency's own `nexa.toml`. `nexa add helper --path ../helper` still adds a local path dependency.
+- **Fetching shells out to the system `git`**, which must be installed. The compiler itself still depends only on `serde` and `toml` and contains no HTTP client. Fetched packages are cached under `~/.cache/nexa/git/` (Windows: `%LOCALAPPDATA%\nexa\cache`). `NEXA_CACHE_DIR` overrides the cache directory, `NEXA_INDEX_URL` overrides the index repository, and `NEXA_OFFLINE=1` forbids fetching.
+- **`nexa.lock` pins the full commit SHA** of every fetched dependency as `source = "git+<url>#<SHA>"`. A cached pinned commit rebuilds offline, and plain builds do not re-fetch cached commits or branches; only `nexa update` fetches and moves branch dependencies. If refreshing the index fails, the cached index is used with a warning.
+- Dependencies are resolved transitively and cycle-checked, as before, and verified against `nexa.lock` during builds.
+- **Security, plainly:** there is no build-time execution (no postinstall scripts), but dependency code runs at runtime with full permissions — `save_text` / `load_text` are unsandboxed — so only add packages you trust. Trust in the index rests on pull-request review. Integrity rests on the pinned commit SHA in `nexa.lock`, not on the auxiliary FNV checksum.
 - `nexa lint` reports advisory warnings without failing the build: unused variables (`let` / `var` / `const`), action parameters, and UI `state` that is never read (an assignment is a write, not a read); unused actions that are never called; shadowing. Warnings render with the file, line, column, and source line, headed `Warning:`, and never stop compilation.
 
 ## 17. What v1.6 does not yet do
@@ -382,5 +402,7 @@ Honest limitations, recorded so nobody is surprised:
 - **Block-scope-exit release is not done.** Strings and structs are released at function exit and on reassignment, not when a block ends.
 - **Constant-divisor strength reduction is not ported to AArch64.** ARM always calls the `__nexa_div` / `__nexa_mod` helpers.
 - **Mach-O binaries cannot be run on Linux.** There is no Mac or macOS emulator here; the macOS tests verify assemble + link, not runtime output.
-- **Remote registry dependencies are not available.** Only local path dependencies work.
+- **There is no hosted package registry.** Packages come from the curated index repository (publishing is a pull request), a git URL, or a local path; there are no accounts and no publish API.
+- **Exact versions only.** Index dependencies name one exact version; version ranges do not exist yet.
+- **Fetching requires the system `git`.** The compiler shells out to it and has no HTTP client of its own.
 - **An empty array literal cannot infer its element type.** `[]` is an error; start from one element (and `remove_at` it if the list must begin empty).

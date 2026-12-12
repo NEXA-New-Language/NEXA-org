@@ -260,7 +260,7 @@ import mylib                 // a package from nexa.toml [dependencies]
 ```
 
 - `import "utils.nexa"` は、importするファイルから相対的なファイルを読み込む。パスは `.nexa` で終わらなければならない。
-- `import mylib` は、`nexa.toml` の `[dependencies]` で宣言されたパッケージ（`nexa add mylib --path ../mylib` で追加したもの）を読み込む。そのパッケージのエントリファイルに解決される。
+- `import mylib` は、`nexa.toml` の `[dependencies]` で宣言されたパッケージを読み込む。パッケージインデックスから追加したもの（`nexa add mylib`）、gitリポジトリから追加したもの（`nexa add --git <url>`）、ローカルパスから追加したもの（`nexa add mylib --path ../mylib`）のいずれでもよい（セクション16を参照）。そのパッケージのエントリファイルに解決される。
 - importされたファイルの文は、importの位置で、プログラムの順序通りに、importするファイルの後続の文の前に実行される。そのアクションと宣言は、1つのプログラム名前空間の一部になる。
 - ファイルは、複数のファイルからimportされても1回だけ読み込まれる（ダイヤモンドimportも動作する）。循環importはエラーで、エラーにはimportの連鎖が表示される。
 - エラーは、importされたファイルも含め、そのエラーが存在するファイル名を示す。
@@ -362,15 +362,35 @@ nexa build --target aarch64-apple-darwin  # cross-compile for Apple Silicon Mac
 nexa run               # build and run
 nexa run file.nexa     # compile and run a single file
 nexa test              # run the project's tests
+nexa search            # list packages in the index
+nexa search math       # search the index by name/description
+nexa add math          # add a package from the index
+nexa add math@0.1.0    # add an exact index version (--version 0.1.0 also works)
+nexa add --git https://github.com/user/helper --tag v0.1.0  # add a git dependency
 nexa add helper --path ../helper   # add a local path dependency
 nexa remove helper     # remove a dependency
-nexa update            # update dependencies
+nexa update            # fetch and move branch dependencies
 nexa clean             # remove build output
 nexa --version         # print the compiler version
 ```
 
 - プロジェクトのメタデータは `nexa.toml` に、解決済みのパッケージ状態は `nexa.lock` にある。ビルド出力は設定された `build` ディレクトリの下に書き込まれる。
-- ローカルのパス依存関係は推移的に解決され、循環チェックと、バージョンが指定された場合のバージョンチェックが行われ、ビルド時に `nexa.lock` と照合される。リモートレジストリの依存関係はまだ利用できず、明示的なエラーになる。
+- 依存関係は `nexa.toml` に3つの形式で書ける。
+
+  ```toml
+  [dependencies]
+  math = "0.1.0"
+  helper = { git = "https://github.com/user/helper", tag = "v0.1.0" }
+  local = { path = "../local" }
+  ```
+
+  単なるバージョン文字列（`math = "0.1.0"`）は、パッケージインデックスにある正確なバージョンを指す。バージョン範囲はまだない。バージョンは完全一致のチェックにのみ使われる。git依存関係は `git = "<url>"` に加えて、任意で `tag`、`branch`、`rev` を指定できる。複数指定された場合は `rev` が優先される。ローカルの `path` 形式は従来通りである。
+- **パッケージインデックス**は、キュレーションされたgitリポジトリ [NEXA-New-Language/nexa-index](https://github.com/NEXA-New-Language/nexa-index) で、パッケージごとに1ファイル（`packages/<name>.toml`）を持つ。`nexa add math`、`nexa add math@0.1.0`、`nexa add math --version 0.1.0` はこのインデックス経由で解決される。`nexa search [query]` は名前と説明でインデックスを一覧・検索する（大文字小文字を区別しない）。パッケージの公開は、インデックスリポジトリへのプルリクエストで行う。初期パッケージとして `math` と `strings` がインデックスに入っている。ホスト型レジストリはまだない。アカウントも公開APIもない。
+- **git依存関係**は `nexa add --git <url>` で追加し、任意で `--tag v0.1.0`、`--branch main`、`--rev <sha>` を付けられる。パッケージ名は、その依存関係自身の `nexa.toml` から読み取られる。`nexa add helper --path ../helper` によるローカルパス依存関係の追加も従来通り使える。
+- **取得はシステムの `git` を外部実行する**ため、`git` がインストールされている必要がある。コンパイラ自体の依存関係は引き続き `serde` と `toml` のみで、HTTPクライアントは含まない。取得したパッケージは `~/.cache/nexa/git/`（Windowsでは `%LOCALAPPDATA%\nexa\cache`）にキャッシュされる。`NEXA_CACHE_DIR` でキャッシュディレクトリを、`NEXA_INDEX_URL` でインデックスリポジトリを上書きでき、`NEXA_OFFLINE=1` は取得を禁止する。
+- **`nexa.lock` は取得したすべての依存関係の完全なコミットSHAを固定する**（`source = "git+<url>#<SHA>"`）。キャッシュ済みの固定コミットはオフラインで再ビルドでき、通常のビルドはキャッシュ済みのコミットやブランチを再取得しない。取得してブランチ依存関係を進めるのは `nexa update` だけである。インデックスの更新に失敗した場合は、警告を出してキャッシュ済みのインデックスを使う。
+- 依存関係は従来通り推移的に解決され、循環チェックが行われ、ビルド時に `nexa.lock` と照合される。
+- **セキュリティについて率直に言うと:** ビルド時の実行はない（postinstallスクリプトはない）。しかし依存関係のコードは実行時に完全な権限で動く。`save_text` / `load_text` にサンドボックスはない。したがって、信頼できるパッケージだけを追加すること。インデックスへの信頼はプルリクエストのレビューに基づく。完全性は、補助的なFNVチェックサムではなく、`nexa.lock` に固定されたコミットSHAに基づく。
 - `nexa lint` はビルドを失敗させることなく助言的な警告を報告する。未使用の変数（`let` / `var` / `const`）、アクションパラメータ、読まれることのないUIの `state`（代入は書き込みであり、読み取りではない）。呼ばれない未使用のアクション。シャドウイング。警告はファイル、行、列、ソース行とともに `Warning:` という見出し付きで表示され、コンパイルを止めることはない。
 
 ## 17. v1.6でまだできないこと
@@ -382,5 +402,7 @@ nexa --version         # print the compiler version
 - **ブロック終了時の解放はまだ行われていない。** 文字列と構造体は、ブロックの終了時ではなく、関数の終了時と再代入時に解放される。
 - **定数除数の強度削減はAArch64に移植されていない。** ARMは常に `__nexa_div` / `__nexa_mod` ヘルパーを呼ぶ。
 - **Mach-OバイナリはLinux上では実行できない。** ここにはMacもmacOSエミュレータもない。macOSのテストはアセンブル＋リンクを検証するもので、実行時の出力ではない。
-- **リモートレジストリの依存関係は利用できない。** ローカルのパス依存関係だけが動作する。
+- **ホスト型パッケージレジストリはない。** パッケージは、キュレーションされたインデックスリポジトリ（公開はプルリクエスト）、git URL、またはローカルパスから取得する。アカウントも公開APIもない。
+- **正確なバージョンのみ。** インデックス依存関係は正確なバージョンを1つ指定する。バージョン範囲はまだない。
+- **取得にはシステムの `git` が必要。** コンパイラは `git` を外部実行し、独自のHTTPクライアントは持たない。
 - **空の配列リテラルは要素型を推論できない。** `[]` はエラーになる。要素を1つ入れて始め（空で始める必要があれば `remove_at` で消す）。

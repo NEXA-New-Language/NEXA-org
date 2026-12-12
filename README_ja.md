@@ -64,6 +64,20 @@ v1.1以降、コンパイラは5つ目のターゲットと、より広いUI対�
 - **v1.5** — UIプログラムが、Linuxに加えてWindows x86-64とApple Silicon Macでもコンパイルできるようになった。例外はIntel Macで、UIプログラムはパニックする。
 - **v1.6** — NEXA UI 1.6：リスト描画（`ForEach`、`remove_at`）、ファイル保存（`save_text` / `load_text` / `split`）、条件描画（UIツリー内の `if`）、`Tabs` ナビゲーション、`Scroll`、スタイルプロパティ（`color` / `font_size` / `bold`）。あわせて、`nexa check` が見つけたエラーをすべて報告するようになり、単一ファイル実行でもインポートしたオーバーロードがプロジェクトビルドと同じように解決されるようになった。
 
+## パッケージ
+
+依存関係は、キュレーションされたパッケージインデックス、gitリポジトリ、またはローカルパスから取得できます。
+
+```sh
+nexa search            # インデックスを一覧・検索
+nexa add math          # インデックスから追加
+nexa add math@0.1.0    # 正確なインデックスバージョン（--version 0.1.0 も可）
+nexa add --git https://github.com/user/helper --tag v0.1.0
+nexa add helper --path ../helper
+```
+
+あとはプログラムで `import math` と書くだけです。インデックスは [nexa-index](https://github.com/NEXA-New-Language/nexa-index) リポジトリで、パッケージごとに1つの `packages/<name>.toml` ファイルを持ち、公開はそこへのプルリクエストで行います。初期パッケージとして `math` と `strings` が入っています。ホスト型レジストリはまだありません。アカウントも公開APIもなく、インデックスのバージョンは正確な指定のみで、バージョン範囲はありません。取得はシステムの `git` を外部実行するため、`git` のインストールが必要です。`nexa.lock` は各依存関係の完全なコミットSHAを固定し、キャッシュ済みパッケージはオフラインで再ビルドでき、ブランチ依存関係を進めるのは `nexa update` だけです。セキュリティについて率直に言うと、ビルド時に実行されるものはありませんが、依存関係のコードは実行時に完全な権限で動きます（`save_text` / `load_text` にサンドボックスはありません）。信頼できるパッケージだけを追加してください。詳しくは[仕様のセクション16](docs/spec_ja.md)をご覧ください。
+
 ## ドキュメント
 
 - [言語仕様（v1.6）](docs/spec_ja.md) — 言語の全体像を余すところなく解説。

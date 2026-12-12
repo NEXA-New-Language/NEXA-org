@@ -64,6 +64,20 @@ print("Hello " + name)
 - **v1.5**——UI 程序除了 Linux 之外，也可以在 Windows x86-64 和 Apple Silicon Mac 上编译。例外是 Intel Mac：UI 程序会在那里 panic。
 - **v1.6**——NEXA UI 1.6：列表渲染（`ForEach`、`remove_at`）、文件持久化（`save_text` / `load_text` / `split`）、条件渲染（UI 树中的 `if`）、`Tabs` 导航、`Scroll` 和样式属性（`color` / `font_size` / `bold`）。另外，`nexa check` 现在会报告它找到的每一个错误，单文件运行也能像项目构建一样解析导入的重载。
 
+## 包
+
+依赖可以来自经过审核的包索引、git 仓库或本地路径：
+
+```sh
+nexa search            # 列出/搜索索引
+nexa add math          # 从索引添加
+nexa add math@0.1.0    # 确切的索引版本（--version 0.1.0 也可以）
+nexa add --git https://github.com/user/helper --tag v0.1.0
+nexa add helper --path ../helper
+```
+
+然后在程序中写 `import math`。索引是 [nexa-index](https://github.com/NEXA-New-Language/nexa-index) 仓库（每个包一个 `packages/<name>.toml` 文件；发布就是向它提交 pull request），种子包为 `math` 和 `strings`。目前还没有托管注册表——没有账户，没有发布 API——索引版本也只有确切版本，没有版本范围。获取依赖会调用系统的 `git`，因此必须安装 `git`；`nexa.lock` 固定每个依赖的完整提交 SHA，已缓存的包可以离线重新构建，只有 `nexa update` 会推进分支依赖。关于安全，直说：构建时不会运行任何东西，但依赖代码在运行时以完全权限运行（`save_text` / `load_text` 没有沙盒），所以只添加你信任的包。详情见[规范第 16 节](docs/spec_zh.md)。
+
 ## 文档
 
 - [语言规范（v1.6）](docs/spec_zh.md)——整门语言，详尽无遗。

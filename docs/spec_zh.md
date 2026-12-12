@@ -260,7 +260,7 @@ import mylib                 // a package from nexa.toml [dependencies]
 ```
 
 - `import "utils.nexa"` 加载一个相对于导入文件的文件。路径必须以 `.nexa` 结尾。
-- `import mylib` 加载在 `nexa.toml` `[dependencies]` 中声明的包（通过 `nexa add mylib --path ../mylib` 添加）；它会解析为该包的入口文件。
+- `import mylib` 加载在 `nexa.toml` `[dependencies]` 中声明的包——可以是从包索引添加的（`nexa add mylib`）、从 git 仓库添加的（`nexa add --git <url>`），或从本地路径添加的（`nexa add mylib --path ../mylib`）；见第 16 节。它会解析为该包的入口文件。
 - 被导入文件的语句在导入点按程序顺序运行，在导入文件的后续语句之前。其动作和声明成为同一个程序命名空间的一部分。
 - 一个文件只会被加载一次，即使多个文件导入它（菱形导入可以正常工作）。循环导入是错误的，错误会显示导入链。
 - 错误会标明其所在的文件，包括被导入的文件。
@@ -362,15 +362,35 @@ nexa build --target aarch64-apple-darwin  # cross-compile for Apple Silicon Mac
 nexa run               # build and run
 nexa run file.nexa     # compile and run a single file
 nexa test              # run the project's tests
+nexa search            # list packages in the index
+nexa search math       # search the index by name/description
+nexa add math          # add a package from the index
+nexa add math@0.1.0    # add an exact index version (--version 0.1.0 also works)
+nexa add --git https://github.com/user/helper --tag v0.1.0  # add a git dependency
 nexa add helper --path ../helper   # add a local path dependency
 nexa remove helper     # remove a dependency
-nexa update            # update dependencies
+nexa update            # fetch and move branch dependencies
 nexa clean             # remove build output
 nexa --version         # print the compiler version
 ```
 
 - 项目元数据位于 `nexa.toml`；已解析的包状态位于 `nexa.lock`。构建输出写入配置的 `build` 目录下。
-- 本地路径依赖会传递解析、进行循环检查、在提供版本时进行版本检查，并在构建期间根据 `nexa.lock` 进行验证。远程仓库依赖目前尚不可用，会产生明确的错误。
+- 依赖在 `nexa.toml` 中有三种形式：
+
+  ```toml
+  [dependencies]
+  math = "0.1.0"
+  helper = { git = "https://github.com/user/helper", tag = "v0.1.0" }
+  local = { path = "../local" }
+  ```
+
+  纯版本字符串（`math = "0.1.0"`）是包索引中的一个确切版本。目前没有版本范围：版本仅用于精确匹配检查。git 依赖使用 `git = "<url>"`，并可选择性地加上 `tag`、`branch` 或 `rev`；如果同时给出多个，`rev` 优先。本地 `path` 形式保持不变。
+- **包索引**是一个经过审核的 git 仓库 [NEXA-New-Language/nexa-index](https://github.com/NEXA-New-Language/nexa-index)，每个包一个文件（`packages/<name>.toml`）。`nexa add math`、`nexa add math@0.1.0` 和 `nexa add math --version 0.1.0` 都通过它解析；`nexa search [query]` 按名称和描述列出或搜索索引，不区分大小写。发布一个包就是向索引仓库提交 pull request。种子包 `math` 和 `strings` 已在索引中。目前还没有托管注册表：没有账户，也没有发布 API。
+- **git 依赖**用 `nexa add --git <url>` 添加，可选择性地加上 `--tag v0.1.0`、`--branch main` 或 `--rev <sha>`。包名从该依赖自己的 `nexa.toml` 中读取。`nexa add helper --path ../helper` 仍然可以添加本地路径依赖。
+- **获取依赖会调用系统的 `git`**，因此必须安装 `git`。编译器本身仍然只依赖 `serde` 和 `toml`，不包含 HTTP 客户端。获取的包缓存在 `~/.cache/nexa/git/`（Windows 上为 `%LOCALAPPDATA%\nexa\cache`）。`NEXA_CACHE_DIR` 可覆盖缓存目录，`NEXA_INDEX_URL` 可覆盖索引仓库，`NEXA_OFFLINE=1` 禁止获取。
+- **`nexa.lock` 固定每个已获取依赖的完整提交 SHA**，形式为 `source = "git+<url>#<SHA>"`。已缓存的固定提交可以离线重新构建，普通构建不会重新获取已缓存的提交或分支；只有 `nexa update` 会获取并推进分支依赖。如果刷新索引失败，会发出警告并使用已缓存的索引。
+- 依赖与之前一样会传递解析、进行循环检查，并在构建期间根据 `nexa.lock` 进行验证。
+- **关于安全，直说：**没有构建时执行（没有 postinstall 脚本），但依赖代码在运行时以完全权限运行——`save_text` / `load_text` 没有沙盒——所以只添加你信任的包。对索引的信任建立在 pull request 审查之上。完整性建立在 `nexa.lock` 中固定的提交 SHA 之上，而不是辅助的 FNV 校验和之上。
 - `nexa lint` 报告建议性警告而不使构建失败：从未被读取的未使用变量（`let` / `var` / `const`）、动作参数和 UI `state`（赋值是写入，不是读取）；从未被调用的未使用动作；遮蔽。警告会以文件、行、列和源代码行呈现，以 `Warning:` 开头，绝不会阻止编译。
 
 ## 17. v1.6 尚未实现的功能
@@ -382,5 +402,7 @@ nexa --version         # print the compiler version
 - **块作用域退出时释放尚未实现。** 字符串和结构体在函数退出时和重新赋值时释放，而不是在块结束时释放。
 - **常量除数强度削弱尚未移植到 AArch64。** ARM 始终调用 `__nexa_div` / `__nexa_mod` 辅助函数。
 - **Mach-O 二进制文件无法在 Linux 上运行。** 这里没有 Mac 或 macOS 模拟器；macOS 测试验证的是汇编 + 链接，而不是运行时输出。
-- **远程仓库依赖不可用。** 只有本地路径依赖可用。
+- **没有托管包注册表。** 包来自经过审核的索引仓库（发布即提交 pull request）、git URL 或本地路径；没有账户，也没有发布 API。
+- **只有确切版本。** 索引依赖指定一个确切版本；目前没有版本范围。
+- **获取依赖需要系统的 `git`。** 编译器会调用它，自身没有 HTTP 客户端。
 - **空数组字面量无法推断元素类型。** `[]` 是错误；先放一个元素（如果列表必须从空开始，再用 `remove_at` 删除它）。
