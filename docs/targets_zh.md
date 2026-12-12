@@ -71,12 +71,12 @@ compile_to_binary_for_target("main.nexa", &source, "out", Target::Win64)?;
 
 ## 发布产物
 
-每个 v1.5.0 版本发布五个压缩包（外加 `.sha256` 校验文件），由 GitHub Actions 构建：
+每个 v1.6.0 版本发布五个压缩包（外加 `.sha256` 校验文件），由 GitHub Actions 构建：
 
-- `nexa-1.5.0-x86_64-linux.tar.gz`
-- `nexa-1.5.0-aarch64-linux.tar.gz`
-- `nexa-1.5.0-x86_64-windows.zip`
-- `nexa-1.5.0-x86_64-macos.tar.gz`
-- `nexa-1.5.0-aarch64-macos.tar.gz`
+- `nexa-1.6.0-x86_64-linux.tar.gz`
+- `nexa-1.6.0-aarch64-linux.tar.gz`
+- `nexa-1.6.0-x86_64-windows.zip`
+- `nexa-1.6.0-x86_64-macos.tar.gz`
+- `nexa-1.6.0-aarch64-macos.tar.gz`
 
 每个压缩包包含 `nexa` 编译器二进制文件（Windows 上为 `nexa.exe`）、LICENSE、README 和示例。

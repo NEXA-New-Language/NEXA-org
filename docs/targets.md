@@ -71,12 +71,12 @@ On GitHub Actions, the release workflow installs these with `apt install gcc-aar
 
 ## Release artifacts
 
-Each v1.5.0 release publishes five archives (plus `.sha256` checksums), built by GitHub Actions:
+Each v1.6.0 release publishes five archives (plus `.sha256` checksums), built by GitHub Actions:
 
-- `nexa-1.5.0-x86_64-linux.tar.gz`
-- `nexa-1.5.0-aarch64-linux.tar.gz`
-- `nexa-1.5.0-x86_64-windows.zip`
-- `nexa-1.5.0-x86_64-macos.tar.gz`
-- `nexa-1.5.0-aarch64-macos.tar.gz`
+- `nexa-1.6.0-x86_64-linux.tar.gz`
+- `nexa-1.6.0-aarch64-linux.tar.gz`
+- `nexa-1.6.0-x86_64-windows.zip`
+- `nexa-1.6.0-x86_64-macos.tar.gz`
+- `nexa-1.6.0-aarch64-macos.tar.gz`
 
 Each archive contains the `nexa` compiler binary (or `nexa.exe` on Windows), the LICENSE, the README, and the examples.

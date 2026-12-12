@@ -1,8 +1,8 @@
 English | [日本語](spec_ja.md) | [中文](spec_zh.md)
 
-# NEXA Language Specification — v1.5
+# NEXA Language Specification — v1.6
 
-This is the complete specification of the NEXA language as of version 1.5.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.
+This is the complete specification of the NEXA language as of version 1.6.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.
 
 ## 1. Design
 
@@ -16,7 +16,7 @@ This is the complete specification of the NEXA language as of version 1.5.0. NEX
 - **Statements** are separated by newlines. Semicolons are forbidden.
 - **Line comments** start with `//` and run to the end of the line.
 - **Identifiers** are names for variables, actions, struct types, and fields.
-- **Keywords and reserved names:** `let`, `var`, `const`, `action`, `struct`, `app`, `state`, `if`, `else`, `while`, `repeat`, `return`, `import`, `and`, `or`, `not`, `true`, `false`. The builtin names `print`, `assert`, `len`, and `append` are reserved and cannot be used as variable or action names.
+- **Keywords and reserved names:** `let`, `var`, `const`, `action`, `struct`, `app`, `state`, `if`, `else`, `while`, `repeat`, `return`, `import`, `and`, `or`, `not`, `true`, `false`. The builtin names `print`, `assert`, `len`, `append`, `remove_at`, `save_text`, `load_text`, and `split` are reserved and cannot be used as variable or action names.
 
 ## 3. Types
 
@@ -274,8 +274,12 @@ import mylib                 // a package from nexa.toml [dependencies]
 | `assert(condition)` | The argument must be a `Bool`. A failed assertion prints `assertion failed` to stderr and exits with status 1. |
 | `len(x)` | Returns the length of an array or a string. |
 | `append(arr, value)` | Appends `value` to the array variable `arr`. Statement only; mutates the array in place. |
+| `remove_at(arr, index)` | Removes the element at `index` from the array variable `arr`. Statement only; an out-of-range index traps. |
+| `save_text(path, text)` | Overwrites the file at `path` with `text`. Statement only. Paths are used as given (relative paths resolve against the working directory); there is no sandbox. An unopenable path is a runtime error. |
+| `load_text(path)` | Returns the contents of the file at `path` as a `String`, or `""` if the file does not exist. |
+| `split(text, sep)` | Splits `text` on every occurrence of `sep` and returns an array of `String`. `split("", sep)` is `[]`; an empty separator returns `[text]`. |
 
-`print`, `assert`, `len`, and `append` are reserved names.
+`print`, `assert`, `len`, `append`, `remove_at`, `save_text`, `load_text`, and `split` are reserved names.
 
 ## 12. Memory model
 
@@ -317,7 +321,7 @@ On the 10,000,000-iteration summation loop used for benchmarking, the optimizati
 
 ## 15. UI programs
 
-A UI program is a whole program: `app("Name") { ... }` is the only top-level item. See [NEXA UI 1.0](ui.md) for the full UI specification.
+A UI program is a whole program: `app("Name") { ... }` is the only top-level item. See [NEXA UI 1.6](ui.md) for the full UI specification.
 
 ```nexa
 app("Counter") {
@@ -344,13 +348,13 @@ app("Counter") {
 }
 ```
 
-UI programs compile to native binaries through the same pipeline. A UI program may contain action declarations alongside the app, so its event handlers can call helpers (including overloaded ones). UI state types are inferred from their initializers (`Int`, `Float`, `String`, or `Bool`).
+UI programs compile to native binaries through the same pipeline. A UI program may contain action declarations alongside the app, so its event handlers can call helpers (including overloaded ones). UI state types are inferred from their initializers (`Int`, `Float`, `String`, `Bool`, struct, or array). Since UI 1.6 the tree also has list rendering (`ForEach`), conditional rendering (`if` / `else if` / `else`), `Tabs` navigation, a `Scroll` container, and styling props (`color`, `font_size`, `bold`).
 
 ## 16. The project system and CLI
 
 ```sh
 nexa new my_app        # create a project
-nexa check             # type-check the project
+nexa check             # type-check the project (reports every error it finds)
 nexa lint              # advisory warnings (unused variables, unused actions, shadowing)
 nexa build             # build the binary
 nexa build --release   # optimized build
@@ -369,7 +373,7 @@ nexa --version         # print the compiler version
 - Local path dependencies are resolved transitively, cycle-checked, version-checked when a version is supplied, and verified against `nexa.lock` during builds. Remote registry dependencies are not available yet and produce an explicit error.
 - `nexa lint` reports advisory warnings without failing the build: unused variables (`let` / `var` / `const`), action parameters, and UI `state` that is never read (an assignment is a write, not a read); unused actions that are never called; shadowing. Warnings render with the file, line, column, and source line, headed `Warning:`, and never stop compilation.
 
-## 17. What v1.5 does not yet do
+## 17. What v1.6 does not yet do
 
 Honest limitations, recorded so nobody is surprised:
 
@@ -379,3 +383,4 @@ Honest limitations, recorded so nobody is surprised:
 - **Constant-divisor strength reduction is not ported to AArch64.** ARM always calls the `__nexa_div` / `__nexa_mod` helpers.
 - **Mach-O binaries cannot be run on Linux.** There is no Mac or macOS emulator here; the macOS tests verify assemble + link, not runtime output.
 - **Remote registry dependencies are not available.** Only local path dependencies work.
+- **An empty array literal cannot infer its element type.** `[]` is an error; start from one element (and `remove_at` it if the list must begin empty).

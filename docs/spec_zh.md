@@ -1,8 +1,8 @@
 [English](spec.md) | [日本語](spec_ja.md) | 中文
 
-# NEXA 语言规范 — v1.5
+# NEXA 语言规范 — v1.6
 
-这是截至 1.5.0 版本的 NEXA 语言完整规范。NEXA 是一门小巧的、静态检查的语言，可直接编译为原生可执行文件。没有解释器，也没有字节码虚拟机。
+这是截至 1.6.0 版本的 NEXA 语言完整规范。NEXA 是一门小巧的、静态检查的语言，可直接编译为原生可执行文件。没有解释器，也没有字节码虚拟机。
 
 ## 1. 设计
 
@@ -16,7 +16,7 @@
 - **语句**以换行分隔。分号是被禁止的。
 - **行注释**以 `//` 开头，一直持续到行尾。
 - **标识符**是变量、动作、结构体类型和字段的名称。
-- **关键字和保留名：** `let`、`var`、`const`、`action`、`struct`、`app`、`state`、`if`、`else`、`while`、`repeat`、`return`、`import`、`and`、`or`、`not`、`true`、`false`。内置名称 `print`、`assert`、`len` 和 `append` 是保留的，不能用作变量名或动作名。
+- **关键字和保留名：** `let`、`var`、`const`、`action`、`struct`、`app`、`state`、`if`、`else`、`while`、`repeat`、`return`、`import`、`and`、`or`、`not`、`true`、`false`。内置名称 `print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text` 和 `split` 是保留的，不能用作变量名或动作名。
 
 ## 3. 类型
 
@@ -274,8 +274,12 @@ import mylib                 // a package from nexa.toml [dependencies]
 | `assert(condition)` | 参数必须是 `Bool`。断言失败时向 stderr 打印 `assertion failed` 并以状态 1 退出。 |
 | `len(x)` | 返回数组或字符串的长度。 |
 | `append(arr, value)` | 将值 `value` 追加到数组变量 `arr`。仅可作语句使用；就地修改数组。 |
+| `remove_at(arr, index)` | 删除数组变量 `arr` 中下标为 `index` 的元素。仅可作语句使用；下标越界会触发 trap。 |
+| `save_text(path, text)` | 用 `text` 覆盖 `path` 处的文件。仅可作语句使用。路径按原样使用（相对路径以工作目录为基准），没有沙盒。无法打开的路径是运行时错误。 |
+| `load_text(path)` | 以 `String` 返回 `path` 处文件的内容；文件不存在时返回 `""`。 |
+| `split(text, sep)` | 按 `sep` 的每次出现拆分 `text`，返回 `String` 数组。`split("", sep)` 是 `[]`；空分隔符返回 `[text]`。 |
 
-`print`、`assert`、`len` 和 `append` 是保留名。
+`print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text` 和 `split` 是保留名。
 
 ## 12. 内存模型
 
@@ -317,7 +321,7 @@ import mylib                 // a package from nexa.toml [dependencies]
 
 ## 15. UI 程序
 
-UI 程序是一个完整的程序：`app("Name") { ... }` 是唯一的顶层项。完整的 UI 规范见 [NEXA UI 1.0](ui_zh.md)。
+UI 程序是一个完整的程序：`app("Name") { ... }` 是唯一的顶层项。完整的 UI 规范见 [NEXA UI 1.6](ui_zh.md)。
 
 ```nexa
 app("Counter") {
@@ -344,13 +348,13 @@ app("Counter") {
 }
 ```
 
-UI 程序通过同一条流水线编译为原生二进制文件。UI 程序可以在 app 旁边包含动作声明，因此其事件处理程序可以调用辅助函数（包括重载的辅助函数）。UI 状态的类型根据其初始值推断（`Int`、`Float`、`String` 或 `Bool`）。
+UI 程序通过同一条流水线编译为原生二进制文件。UI 程序可以在 app 旁边包含动作声明，因此其事件处理程序可以调用辅助函数（包括重载的辅助函数）。UI 状态的类型根据其初始值推断（`Int`、`Float`、`String`、`Bool`、结构体或数组）。自 UI 1.6 起，树中还可以写列表渲染（`ForEach`）、条件渲染（`if` / `else if` / `else`）、`Tabs` 导航、`Scroll` 容器和样式属性（`color`、`font_size`、`bold`）。
 
 ## 16. 项目系统与 CLI
 
 ```sh
 nexa new my_app        # create a project
-nexa check             # type-check the project
+nexa check             # type-check the project (reports every error it finds)
 nexa lint              # advisory warnings (unused variables, unused actions, shadowing)
 nexa build             # build the binary
 nexa build --release   # optimized build
@@ -369,7 +373,7 @@ nexa --version         # print the compiler version
 - 本地路径依赖会传递解析、进行循环检查、在提供版本时进行版本检查，并在构建期间根据 `nexa.lock` 进行验证。远程仓库依赖目前尚不可用，会产生明确的错误。
 - `nexa lint` 报告建议性警告而不使构建失败：从未被读取的未使用变量（`let` / `var` / `const`）、动作参数和 UI `state`（赋值是写入，不是读取）；从未被调用的未使用动作；遮蔽。警告会以文件、行、列和源代码行呈现，以 `Warning:` 开头，绝不会阻止编译。
 
-## 17. v1.5 尚未实现的功能
+## 17. v1.6 尚未实现的功能
 
 如实记录的限制，以免让任何人感到意外：
 
@@ -379,3 +383,4 @@ nexa --version         # print the compiler version
 - **常量除数强度削弱尚未移植到 AArch64。** ARM 始终调用 `__nexa_div` / `__nexa_mod` 辅助函数。
 - **Mach-O 二进制文件无法在 Linux 上运行。** 这里没有 Mac 或 macOS 模拟器；macOS 测试验证的是汇编 + 链接，而不是运行时输出。
 - **远程仓库依赖不可用。** 只有本地路径依赖可用。
+- **空数组字面量无法推断元素类型。** `[]` 是错误；先放一个元素（如果列表必须从空开始，再用 `remove_at` 删除它）。

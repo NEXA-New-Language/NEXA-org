@@ -71,12 +71,12 @@ GitHub Actionsでは、リリースワークフローがこれらを `apt instal
 
 ## リリースアーティファクト
 
-各v1.5.0リリースでは、GitHub Actionsでビルドした5つのアーカイブ（および `.sha256` チェックサム）を公開します。
+各v1.6.0リリースでは、GitHub Actionsでビルドした5つのアーカイブ（および `.sha256` チェックサム）を公開します。
 
-- `nexa-1.5.0-x86_64-linux.tar.gz`
-- `nexa-1.5.0-aarch64-linux.tar.gz`
-- `nexa-1.5.0-x86_64-windows.zip`
-- `nexa-1.5.0-x86_64-macos.tar.gz`
-- `nexa-1.5.0-aarch64-macos.tar.gz`
+- `nexa-1.6.0-x86_64-linux.tar.gz`
+- `nexa-1.6.0-aarch64-linux.tar.gz`
+- `nexa-1.6.0-x86_64-windows.zip`
+- `nexa-1.6.0-x86_64-macos.tar.gz`
+- `nexa-1.6.0-aarch64-macos.tar.gz`
 
 各アーカイブには、`nexa` コンパイラバイナリ（Windowsでは `nexa.exe`）、LICENSE、README、examplesが含まれます。

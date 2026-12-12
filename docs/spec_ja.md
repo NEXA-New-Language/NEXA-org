@@ -1,8 +1,8 @@
 [English](spec.md) | 日本語 | [中文](spec_zh.md)
 
-# NEXA言語仕様 — v1.5
+# NEXA言語仕様 — v1.6
 
-これは、バージョン1.5.0時点のNEXA言語の完全な仕様です。NEXAは小さく静的にチェックされる言語で、ネイティブ実行ファイルへ直接コンパイルします。インタプリタもバイトコードVMもありません。
+これは、バージョン1.6.0時点のNEXA言語の完全な仕様です。NEXAは小さく静的にチェックされる言語で、ネイティブ実行ファイルへ直接コンパイルします。インタプリタもバイトコードVMもありません。
 
 ## 1. 設計
 
@@ -16,7 +16,7 @@
 - **文**は改行で区切られる。セミコロンは禁止。
 - **行コメント**は `//` で始まり、行末まで続く。
 - **識別子**は、変数、アクション、構造体型、フィールドの名前。
-- **キーワードと予約名：** `let`、`var`、`const`、`action`、`struct`、`app`、`state`、`if`、`else`、`while`、`repeat`、`return`、`import`、`and`、`or`、`not`、`true`、`false`。組み込み名の `print`、`assert`、`len`、`append` も予約されており、変数名やアクション名には使えない。
+- **キーワードと予約名：** `let`、`var`、`const`、`action`、`struct`、`app`、`state`、`if`、`else`、`while`、`repeat`、`return`、`import`、`and`、`or`、`not`、`true`、`false`。組み込み名の `print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text`、`split` も予約されており、変数名やアクション名には使えない。
 
 ## 3. 型
 
@@ -274,8 +274,12 @@ import mylib                 // a package from nexa.toml [dependencies]
 | `assert(condition)` | 引数は `Bool` でなければならない。失敗したアサーションは `assertion failed` を標準エラー出力に表示し、終了ステータス1で終了する。 |
 | `len(x)` | 配列または文字列の長さを返す。 |
 | `append(arr, value)` | 値 `value` を配列変数 `arr` に追加する。文としてのみ使え、配列をその場で変更する。 |
+| `remove_at(arr, index)` | 配列変数 `arr` の `index` 番目の要素を削除する。文としてのみ使える。範囲外のインデックスはトラップする。 |
+| `save_text(path, text)` | `path` のファイルを `text` で上書きする。文としてのみ使える。パスはそのまま使われ（相対パスは作業ディレクトリ基準）、サンドボックスはない。開けないパスは実行時エラーになる。 |
+| `load_text(path)` | `path` のファイルの内容を `String` で返す。ファイルが無ければ `""` を返す。 |
+| `split(text, sep)` | `text` を `sep` の出現ごとに分割し、`String` の配列を返す。`split("", sep)` は `[]`、空のセパレータは `[text]` を返す。 |
 
-`print`、`assert`、`len`、`append` は予約名である。
+`print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text`、`split` は予約名である。
 
 ## 12. メモリモデル
 
@@ -317,7 +321,7 @@ import mylib                 // a package from nexa.toml [dependencies]
 
 ## 15. UIプログラム
 
-UIプログラムはプログラム全体である。`app("Name") { ... }` が唯一のトップレベル項目である。UIの完全な仕様は[NEXA UI 1.0](ui_ja.md)を参照。
+UIプログラムはプログラム全体である。`app("Name") { ... }` が唯一のトップレベル項目である。UIの完全な仕様は[NEXA UI 1.6](ui_ja.md)を参照。
 
 ```nexa
 app("Counter") {
@@ -344,13 +348,13 @@ app("Counter") {
 }
 ```
 
-UIプログラムは同じパイプラインでネイティブバイナリにコンパイルされる。UIプログラムはappと並んでアクション宣言を含むことができるため、イベントハンドラはヘルパーを呼べる（オーバーロードされたものも含む）。UIのstateの型は初期化子から推論される（`Int`、`Float`、`String`、`Bool`）。
+UIプログラムは同じパイプラインでネイティブバイナリにコンパイルされる。UIプログラムはappと並んでアクション宣言を含むことができるため、イベントハンドラはヘルパーを呼べる（オーバーロードされたものも含む）。UIのstateの型は初期化子から推論される（`Int`、`Float`、`String`、`Bool`、構造体、配列）。UI 1.6からは、リスト描画（`ForEach`）、条件描画（`if` / `else if` / `else`）、`Tabs` ナビゲーション、`Scroll` コンテナ、スタイルプロパティ（`color`、`font_size`、`bold`）もツリーに書ける。
 
 ## 16. プロジェクトシステムとCLI
 
 ```sh
 nexa new my_app        # create a project
-nexa check             # type-check the project
+nexa check             # type-check the project (reports every error it finds)
 nexa lint              # advisory warnings (unused variables, unused actions, shadowing)
 nexa build             # build the binary
 nexa build --release   # optimized build
@@ -369,7 +373,7 @@ nexa --version         # print the compiler version
 - ローカルのパス依存関係は推移的に解決され、循環チェックと、バージョンが指定された場合のバージョンチェックが行われ、ビルド時に `nexa.lock` と照合される。リモートレジストリの依存関係はまだ利用できず、明示的なエラーになる。
 - `nexa lint` はビルドを失敗させることなく助言的な警告を報告する。未使用の変数（`let` / `var` / `const`）、アクションパラメータ、読まれることのないUIの `state`（代入は書き込みであり、読み取りではない）。呼ばれない未使用のアクション。シャドウイング。警告はファイル、行、列、ソース行とともに `Warning:` という見出し付きで表示され、コンパイルを止めることはない。
 
-## 17. v1.5でまだできないこと
+## 17. v1.6でまだできないこと
 
 正直な制限事項。誰も驚かないよう記録しておく。
 
@@ -379,3 +383,4 @@ nexa --version         # print the compiler version
 - **定数除数の強度削減はAArch64に移植されていない。** ARMは常に `__nexa_div` / `__nexa_mod` ヘルパーを呼ぶ。
 - **Mach-OバイナリはLinux上では実行できない。** ここにはMacもmacOSエミュレータもない。macOSのテストはアセンブル＋リンクを検証するもので、実行時の出力ではない。
 - **リモートレジストリの依存関係は利用できない。** ローカルのパス依存関係だけが動作する。
+- **空の配列リテラルは要素型を推論できない。** `[]` はエラーになる。要素を1つ入れて始め（空で始める必要があれば `remove_at` で消す）。
