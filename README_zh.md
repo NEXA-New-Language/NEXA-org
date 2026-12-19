@@ -14,7 +14,7 @@ NEXA 围绕三个理念构建：
 
 **安装预编译二进制文件（Linux x86-64、Intel macOS、Apple Silicon macOS、Windows x86-64、ARM Linux）：**
 
-从 [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.6.0) 下载对应平台的压缩包，或在 Linux x86-64 上执行：
+从 [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.7.0) 下载对应平台的压缩包，或在 Linux x86-64 上执行：
 
 ```sh
 ./install.sh

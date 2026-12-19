@@ -2,7 +2,7 @@
 
 # NEXA 语言规范 — v1.6
 
-这是截至 1.6.0 版本的 NEXA 语言完整规范。NEXA 是一门小巧的、静态检查的语言，可直接编译为原生可执行文件。没有解释器，也没有字节码虚拟机。
+这是截至 1.7.0 版本的 NEXA 语言完整规范。NEXA 是一门小巧的、静态检查的语言，可直接编译为原生可执行文件。没有解释器，也没有字节码虚拟机。
 
 ## 1. 设计
 
@@ -278,6 +278,15 @@ import mylib                 // a package from nexa.toml [dependencies]
 | `save_text(path, text)` | 用 `text` 覆盖 `path` 处的文件。仅可作语句使用。路径按原样使用（相对路径以工作目录为基准），没有沙盒。无法打开的路径是运行时错误。 |
 | `load_text(path)` | 以 `String` 返回 `path` 处文件的内容；文件不存在时返回 `""`。 |
 | `split(text, sep)` | 按 `sep` 的每次出现拆分 `text`，返回 `String` 数组。`split("", sep)` 是 `[]`；空分隔符返回 `[text]`。 |
+| `now()` | Returns the current Unix time in seconds (`Int`). |
+| `today()` | Returns the local date as `"YYYY-MM-DD"`. |
+| `format_datetime(ts)` | Formats a Unix timestamp in local time as `"YYYY-MM-DD HH:MM:SS"`; out of range returns `""`. |
+| `json_escape(s)` | Returns `s` escaped for inclusion in a JSON string (no surrounding quotes). |
+| `json_has(json, key)` | Whether the top-level object in `json` has `key`. |
+| `json_get_string/int/float/bool(json, key)` | Extracts a top-level key from a JSON object; missing or wrong-typed values return `""`/`0`/`0.0`/`false`. |
+| `http_get(url)` / `http_post(url, body)` | HTTP via the system `curl`; returns the response body, or `""` on communication failure. |
+| `http_get_headers(url, headers)` / `http_post_headers(url, body, headers)` | Like the above, with `[String]` headers of the form `"Name: value"`. |
+| `http_status()` | Status code of the last HTTP request, or 0 if none or it failed. |
 
 `print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text` 和 `split` 是保留名。
 
@@ -405,4 +414,4 @@ nexa --version         # print the compiler version
 - **没有托管包注册表。** 包来自经过审核的索引仓库（发布即提交 pull request）、git URL 或本地路径；没有账户，也没有发布 API。
 - **只有确切版本。** 索引依赖指定一个确切版本；目前没有版本范围。
 - **获取依赖需要系统的 `git`。** 编译器会调用它，自身没有 HTTP 客户端。
-- **空数组字面量无法推断元素类型。** `[]` 是错误；先放一个元素（如果列表必须从空开始，再用 `remove_at` 删除它）。
+- **空数组字面量需要能确定类型的使用。** `var xs = []` 在后续 `append`、赋值、参数或返回值能确定元素类型时可用；始终无法确定的 `[]` 是错误。
