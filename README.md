@@ -14,7 +14,7 @@ NEXA is built around three ideas:
 
 **Install the prebuilt binary (Linux x86-64, macOS Intel, macOS Apple Silicon, Windows x86-64, ARM Linux):**
 
-Download the archive for your platform from [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.6.0), or on Linux x86-64:
+Download the archive for your platform from [GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.7.0), or on Linux x86-64:
 
 ```sh
 ./install.sh

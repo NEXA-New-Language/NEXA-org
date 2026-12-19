@@ -14,7 +14,7 @@ NEXAは3つの考えを軸にしています。
 
 **プリビルドバイナリをインストールする（Linux x86-64、macOS Intel、macOS Apple Silicon、Windows x86-64、ARM Linux）:**
 
-プラットフォーム用のアーカイブを[GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.6.0)からダウンロードするか、Linux x86-64では次のコマンドを実行してください。
+プラットフォーム用のアーカイブを[GitHub Releases](https://github.com/NEXA-New-Language/nexa/releases/tag/v1.7.0)からダウンロードするか、Linux x86-64では次のコマンドを実行してください。
 
 ```sh
 ./install.sh

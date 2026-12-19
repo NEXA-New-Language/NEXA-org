@@ -2,7 +2,7 @@
 
 # NEXA言語仕様 — v1.6
 
-これは、バージョン1.6.0時点のNEXA言語の完全な仕様です。NEXAは小さく静的にチェックされる言語で、ネイティブ実行ファイルへ直接コンパイルします。インタプリタもバイトコードVMもありません。
+これは、バージョン1.7.0時点のNEXA言語の完全な仕様です。NEXAは小さく静的にチェックされる言語で、ネイティブ実行ファイルへ直接コンパイルします。インタプリタもバイトコードVMもありません。
 
 ## 1. 設計
 
@@ -278,8 +278,17 @@ import mylib                 // a package from nexa.toml [dependencies]
 | `save_text(path, text)` | `path` のファイルを `text` で上書きする。文としてのみ使える。パスはそのまま使われ（相対パスは作業ディレクトリ基準）、サンドボックスはない。開けないパスは実行時エラーになる。 |
 | `load_text(path)` | `path` のファイルの内容を `String` で返す。ファイルが無ければ `""` を返す。 |
 | `split(text, sep)` | `text` を `sep` の出現ごとに分割し、`String` の配列を返す。`split("", sep)` は `[]`、空のセパレータは `[text]` を返す。 |
+| `now()` | Returns the current Unix time in seconds (`Int`). |
+| `today()` | Returns the local date as `"YYYY-MM-DD"`. |
+| `format_datetime(ts)` | Formats a Unix timestamp in local time as `"YYYY-MM-DD HH:MM:SS"`; out of range returns `""`. |
+| `json_escape(s)` | Returns `s` escaped for inclusion in a JSON string (no surrounding quotes). |
+| `json_has(json, key)` | Whether the top-level object in `json` has `key`. |
+| `json_get_string/int/float/bool(json, key)` | Extracts a top-level key from a JSON object; missing or wrong-typed values return `""`/`0`/`0.0`/`false`. |
+| `http_get(url)` / `http_post(url, body)` | HTTP via the system `curl`; returns the response body, or `""` on communication failure. |
+| `http_get_headers(url, headers)` / `http_post_headers(url, body, headers)` | Like the above, with `[String]` headers of the form `"Name: value"`. |
+| `http_status()` | Status code of the last HTTP request, or 0 if none or it failed. |
 
-`print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text`、`split` は予約名である。
+`print`、`assert`、`len`、`append`、`remove_at`、`save_text`、`load_text`、`split`、および上記の日時/JSON/HTTP組み込み関数は予約名である。
 
 ## 12. メモリモデル
 
@@ -405,4 +414,4 @@ nexa --version         # print the compiler version
 - **ホスト型パッケージレジストリはない。** パッケージは、キュレーションされたインデックスリポジトリ（公開はプルリクエスト）、git URL、またはローカルパスから取得する。アカウントも公開APIもない。
 - **正確なバージョンのみ。** インデックス依存関係は正確なバージョンを1つ指定する。バージョン範囲はまだない。
 - **取得にはシステムの `git` が必要。** コンパイラは `git` を外部実行し、独自のHTTPクライアントは持たない。
-- **空の配列リテラルは要素型を推論できない。** `[]` はエラーになる。要素を1つ入れて始め（空で始める必要があれば `remove_at` で消す）。
+- **空の配列リテラルには型を決める使用が必要。** `var xs = []` は、後の `append`・代入・引数・戻り値で要素型が決まれば使える。決まらないままの `[]` はエラー。

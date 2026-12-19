@@ -2,7 +2,7 @@ English | [日本語](spec_ja.md) | [中文](spec_zh.md)
 
 # NEXA Language Specification — v1.6
 
-This is the complete specification of the NEXA language as of version 1.6.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.
+This is the complete specification of the NEXA language as of version 1.7.0. NEXA is a small, statically checked language that compiles directly to native executables. There is no interpreter and no bytecode VM.
 
 ## 1. Design
 
@@ -278,8 +278,17 @@ import mylib                 // a package from nexa.toml [dependencies]
 | `save_text(path, text)` | Overwrites the file at `path` with `text`. Statement only. Paths are used as given (relative paths resolve against the working directory); there is no sandbox. An unopenable path is a runtime error. |
 | `load_text(path)` | Returns the contents of the file at `path` as a `String`, or `""` if the file does not exist. |
 | `split(text, sep)` | Splits `text` on every occurrence of `sep` and returns an array of `String`. `split("", sep)` is `[]`; an empty separator returns `[text]`. |
+| `now()` | Returns the current Unix time in seconds (`Int`). |
+| `today()` | Returns the local date as `"YYYY-MM-DD"`. |
+| `format_datetime(ts)` | Formats a Unix timestamp in local time as `"YYYY-MM-DD HH:MM:SS"`; out of range returns `""`. |
+| `json_escape(s)` | Returns `s` escaped for inclusion in a JSON string (no surrounding quotes). |
+| `json_has(json, key)` | Whether the top-level object in `json` has `key`. |
+| `json_get_string/int/float/bool(json, key)` | Extracts a top-level key from a JSON object; missing or wrong-typed values return `""`/`0`/`0.0`/`false`. |
+| `http_get(url)` / `http_post(url, body)` | HTTP via the system `curl`; returns the response body, or `""` on communication failure. |
+| `http_get_headers(url, headers)` / `http_post_headers(url, body, headers)` | Like the above, with `[String]` headers of the form `"Name: value"`. |
+| `http_status()` | Status code of the last HTTP request, or 0 if none or it failed. |
 
-`print`, `assert`, `len`, `append`, `remove_at`, `save_text`, `load_text`, and `split` are reserved names.
+`print`, `assert`, `len`, `append`, `remove_at`, `save_text`, `load_text`, `split`, and the datetime/JSON/HTTP builtins above are reserved names.
 
 ## 12. Memory model
 
@@ -404,5 +413,5 @@ Honest limitations, recorded so nobody is surprised:
 - **Mach-O binaries cannot be run on Linux.** There is no Mac or macOS emulator here; the macOS tests verify assemble + link, not runtime output.
 - **There is no hosted package registry.** Packages come from the curated index repository (publishing is a pull request), a git URL, or a local path; there are no accounts and no publish API.
 - **Exact versions only.** Index dependencies name one exact version; version ranges do not exist yet.
-- **Fetching requires the system `git`.** The compiler shells out to it and has no HTTP client of its own.
-- **An empty array literal cannot infer its element type.** `[]` is an error; start from one element (and `remove_at` it if the list must begin empty).
+- **Fetching requires the system `git`.** The compiler shells out to it; HTTP builtins likewise use the system `curl`.
+- **An empty array literal needs a determining use.** `var xs = []` works when a later `append`, assignment, argument, or return pins the element type; a never-determined `[]` is an error.
